@@ -1,0 +1,77 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Photo from "../components/Photo.astro";
+import { photo, process, finishes } from "../data/site";
+const services = [
+  { t: "Wood railings", d: "Solid-wood handrails and posts made to follow your stairs, landings and balconies.", src: "071", list: ["Handrail profiles to choose from", "Stained, clear coated or painted", "Straight and curved runs"] },
+  { t: "Wood balusters", d: "A classic all-wood look with square or turned balusters.", src: "063", list: ["Square and turned styles", "Ready to stain or paint", "Matching box newels"] },
+  { t: "Iron balusters", d: "Metal balusters paired with a warm wood handrail, from plain to patterned.", src: "143", list: ["Twist, knuckle and geometric patterns", "Ornamental scroll panels", "Satin black and accent finishes"] },
+  { t: "Horizontal & cable", d: "Clean horizontal lines for a contemporary interior.", src: "022", list: ["Metal bar or cable infill", "Square wood or metal posts", "Open and airy sight lines"] },
+  { t: "Glass railings", d: "Clear panels under a slim wood handrail to keep the light moving.", src: "030", list: ["Minimal hardware look", "Wood top rail", "Ideal for modern stairwells"] },
+  { t: "Posts, newels & moldings", d: "The details that anchor a staircase and finish it properly.", src: "140", list: ["Box and paneled newels", "Handrail profiles and trim", "Matched to your style"] },
+];
+---
+<Base title="Services | Wood Railings of LI" description="Wood railings, wood and iron balusters, horizontal, cable and glass railings on Long Island, NY.">
+  <PageHero crumb="Services" title="Everything your staircase" accent="needs." text="From a new handrail to a complete staircase makeover: design, measurement, production and installation." image={photo("027")} />
+
+  <section class="light pad">
+    <div class="wrap rows">
+      {services.map((s, i) => (
+        <article class:list={["row", { flip: i % 2 }]}>
+          <div data-clip><div class="frame" data-tilt><Photo src={photo(s.src)} alt={s.t} class="shot" parallax /></div></div>
+          <div data-reveal>
+            <span class="num">0{i + 1}</span>
+            <h2>{s.t}</h2>
+            <p>{s.d}</p>
+            <ul>{s.list.map((l) => <li>{l}</li>)}</ul>
+            <a class="btn btn-ghost" href="/contact">Get a quote ↗</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="pad" data-spot>
+    <div class="wrap">
+      <span class="eyebrow" data-reveal>How it works</span>
+      <h2 data-split class="mt">From measurement <em>to installation.</em></h2>
+      <div class="steps">{process.map((p, i) => <div data-reveal data-delay={i * 0.07}><b>0{i + 1}</b><h3>{p.t}</h3><p class="muted">{p.d}</p></div>)}</div>
+    </div>
+  </section>
+
+  <section class="light pad">
+    <div class="wrap">
+      <span class="eyebrow" data-reveal>Finishes</span>
+      <h2 data-split class="mt">Character is shaped by <em>detail.</em></h2>
+      <div class="fins">{finishes.map((f, i) => <div data-reveal data-delay={i * 0.08}><Photo src={f.src} alt={f.t} class="fimg" /><h3>{f.t}</h3><p>{f.d}</p></div>)}</div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .rows { display: grid; gap: clamp(70px, 9vw, 140px); }
+  .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 100px); align-items: center; }
+  .flip > :first-child { order: 2; }
+  .frame { border-radius: 24px; overflow: hidden; }
+  :global(.shot) { aspect-ratio: 5/4; width: 100%; }
+  .num { font-family: var(--serif); font-style: italic; font-size: 54px; color: #8a6d00; }
+  .row h2 { font-size: clamp(36px, 4.4vw, 66px); margin: 4px 0 18px; }
+  .row p { max-width: 500px; color: #4a463f; }
+  ul { list-style: none; margin: 24px 0 30px; max-width: 500px; }
+  li { display: flex; gap: 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--line-dark); }
+  li::before { content: ""; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 1px var(--ink); }
+  .row .btn { border-radius: 100px; }
+  .mt { margin: 18px 0 56px; max-width: 15ch; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .steps > div { padding: 28px 24px 32px; border-radius: 20px; background: var(--ink); border: 1px solid var(--line); }
+  .steps b { display: block; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 46px; color: var(--yellow); margin-bottom: 26px; }
+  .steps h3 { font-size: 26px; margin-bottom: 8px; } .steps p { font-size: 14px; }
+  .fins { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; }
+  :global(.fimg) { aspect-ratio: 4/5; width: 100%; border-radius: 18px; margin-bottom: 18px; }
+  .fins h3 { font-size: 28px; margin-bottom: 6px; } .fins p { color: #4a463f; font-size: 15px; }
+  @media (max-width: 860px) { .row { grid-template-columns: minmax(0, 1fr); } .flip > :first-child { order: 0; } }
+</style>

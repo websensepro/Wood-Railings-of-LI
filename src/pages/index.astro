@@ -1,0 +1,249 @@
+---
+import LockIcon from "../components/LockIcon.astro";
+import Base from "../layouts/Base.astro";
+import Photo from "../components/Photo.astro";
+import Hero from "../components/Hero.astro";
+import Showcase from "../components/Showcase.astro";
+import ContactSection from "../components/ContactSection.astro";
+import Materials from "../components/Materials.astro";
+import RailingStudio from "../components/RailingStudio.astro";
+import { site, img, projects, types, timeline, process, finishes, strips, vipThumbs, thumb } from "../data/site";
+import gallery from "../data/gallery.json";
+const arrow = `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 12 2M5 2h7v7"/></svg>`;
+---
+<Base title="Wood Railings of LI | Custom Wood Railings & Balusters, Long Island NY">
+
+  <Hero />
+
+  <!-- MARQUEE -->
+  <div class="marq-wrap"><div class="marq">
+    <div class="track" data-marquee>
+      {[0, 1].map(() => (
+        <div class="set">
+          {["Wood railings", "Wood balusters", "Metal balusters", "Newel posts", "Handrails", "Custom work", "Free measure"].map((t) => (
+            <span>{t}<i>✦</i></span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="marq alt" aria-hidden="true"><div class="track" data-marquee="reverse" data-speed="46">{[0, 1].map(() => <div class="set">{["Design", "Measure", "Craft", "Install", "Oak", "Maple", "Iron", "Glass"].map((t) => <span>{t}<i>✦</i></span>)}</div>)}</div></div></div>
+
+  <!-- ABOUT -->
+  <section class="light pad" id="about">
+    <div class="wrap about">
+      <div class="about-media" data-clip><Photo src={img.about} alt="Craftsman fitting a wood handrail" class="tall" parallax label="About photo" /></div>
+      <div class="about-copy">
+        <span class="eyebrow" data-reveal>Who we are</span>
+        <h2 data-split>We build railings that become part of the <em>architecture.</em></h2>
+        <p data-reveal>Wood Railings of LI designs, makes and installs custom stair railings for homes across Long Island. From a single staircase to a full-house renovation, every handrail, post and baluster is selected and fitted to the way you live.</p>
+        <p data-reveal>Choose from our wide catalog of wood and metal balusters, or tell us what you have in mind and we will build it.</p>
+        <div class="stats" data-reveal>
+          <div><b data-count={gallery.length}>{gallery.length}</b><span>Photos in our catalog</span></div>
+          <div><b data-count={types.length}>{types.length}</b><span>Railing styles</span></div>
+          <div><b data-count="100" data-suffix="%">100%</b><span>Made to measure</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="statement pad" data-spot>
+    <div class="wrap"><p data-light>Your staircase is the first thing guests see. We turn it into the part of your home they remember, with warm wood, strong iron and details fitted by hand.</p></div>
+  </section>
+
+  <Showcase />
+
+  <!-- PHOTO STRIPS -->
+  <section class="strips" aria-label="More of our work">
+    {strips.map((row, r) => (
+      <div class="strip">
+        <div class="strip-track" data-marquee={r ? "reverse" : ""} data-speed="70">
+          {[0, 1].map((dup) => (
+            <div class="strip-set" aria-hidden={dup ? "true" : undefined}>
+              {row.map((id) => <a href="/catalog" data-cursor="View" tabindex={dup ? -1 : undefined}><img src={thumb(id)} alt="Stair railing project" /></a>)}
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <!-- RAILING TYPES -->
+  <section class="light pad" id="railings">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="eyebrow" data-reveal>What we make</span><h2 data-split>Find the <em>form</em> for your stairs.</h2></div>
+        <a class="btn btn-ghost" href="/catalog" data-reveal>Browse the catalog <Fragment set:html={arrow} /></a>
+      </div>
+      <div class="types">
+        {types.map((t, i) => (
+          <article class="type" data-reveal>
+            <a href="/catalog" class="type-link" data-tilt data-cursor="Explore" aria-label={t.t}><Photo src={t.src} alt={t.t} class="type-photo" /></a>
+            <span class="num">0{i + 1}</span>
+            <h3>{t.t}</h3>
+            <p class="muted">{t.d}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <RailingStudio />
+
+  <!-- CRAFT / TIMELINE -->
+  <section class="pad craft" id="craft" data-spot>
+    <div class="wrap craft-grid">
+      <div class="craft-media" data-clip><Photo src={img.workshop} alt="Wood railing production" class="wide" parallax label="Workshop photo" /></div>
+      <div>
+        <span class="eyebrow" data-reveal>Craftsmanship</span>
+        <h2 data-split>Craft supported by <em>precision.</em></h2>
+        <p class="muted lead2" data-reveal>Quality railings start with good timber and careful milling. We control every step so each piece fits, finishes and lasts.</p>
+        <ol class="tl">
+          {timeline.map((s) => (
+            <li data-reveal><span class="y">{s.y}</span><div><h3>{s.t}</h3><p class="muted">{s.d}</p></div></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <Materials />
+
+  <!-- FINISHES -->
+  <section class="pad" id="finishes" data-spot>
+    <div class="wrap">
+      <div class="head">
+        <div><span class="eyebrow" data-reveal>Finishes</span><h2 data-split>Character is shaped by <em>detail.</em></h2></div>
+      </div>
+      <div class="fin">
+        {finishes.map((f, i) => (
+          <div class="fin-card" data-reveal data-delay={i * 0.08}><div data-tilt class="fin-tilt"><Photo src={f.src} alt={f.t} class="fin-photo" /></div><span>0{i + 1}</span><h3>{f.t}</h3><p class="muted">{f.d}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="light pad" id="process">
+    <div class="wrap">
+      <div class="head"><div><span class="eyebrow" data-reveal>How it works</span><h2 data-split>From measurement <em>to installation.</em></h2></div></div>
+      <div class="steps">
+        <div class="rail"><i data-line></i></div>
+        {process.map((s, i) => (
+          <div class="step" data-reveal><b>0{i + 1}</b><div><h3>{s.t}</h3><p class="muted">{s.d}</p></div><Photo src={s.src} alt={s.t} class="step-photo" /></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CATALOG LOCK -->
+  <section class="pad vip" id="catalog">
+    <div class="vip-bg" aria-hidden="true">{vipThumbs.map((id) => <img src={thumb(id)} alt="" loading="lazy" />)}</div>
+    <div class="wrap vip-in" data-reveal>
+      <div>
+        <span class="eyebrow">Trade &amp; client catalog</span>
+        <h2>The full catalog, <em>by access.</em></h2>
+        <p class="muted">Our complete library of railings, balusters, posts and finishes is available to customers and trade partners. Enter your access code to view it, or call us to request one.</p>
+      </div>
+      <div class="vip-cta">
+        <a class="btn btn-yellow" href="/catalog"><LockIcon /> Open the catalog <Fragment set:html={arrow} /></a>
+        <a class="link" href={site.phoneHref}>Request access · {site.phone}</a>
+      </div>
+    </div>
+  </section>
+
+  <ContactSection />
+</Base>
+
+
+
+<style>
+  .marq { overflow: hidden; background: var(--yellow); color: var(--black); padding: 18px 0; }
+  .track { display: flex; width: max-content; }
+  .set { display: flex; }
+  .set span { font-family: var(--serif); font-size: clamp(22px, 2.6vw, 38px); padding-inline: 28px; white-space: nowrap; }
+  .set i { margin-left: 56px; font-style: normal; font-size: .6em; vertical-align: middle; }
+
+  .marq-wrap { position: relative; z-index: 2; padding: 34px 0; overflow: hidden; background: var(--black); }
+  .marq-wrap .marq { transform: rotate(-1.6deg) scale(1.04); position: relative; z-index: 1; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+  .marq-wrap .marq.alt { transform: rotate(1.4deg) scale(1.04); background: var(--coal); color: var(--yellow); margin-top: -34px; z-index: 0; padding-top: 34px; padding-bottom: 14px; }
+  .statement { background: var(--black); }
+  .statement p { font-family: var(--serif); font-size: clamp(32px, 5.4vw, 86px); line-height: 1.14; letter-spacing: -.02em; max-width: 20ch; margin-inline: auto; text-align: center; }
+  .type-link, .fin-tilt { display: block; border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+  .type-link :global(.photo) { margin: 0; }
+  .fin-tilt :global(.photo) { margin: 0; }
+  :global(.photo), :global(.step-photo) { border-radius: 16px; }
+  .about { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 110px); align-items: center; }
+  :global(.tall) { aspect-ratio: 4/5; width: 100%; }
+  :global(.wide) { aspect-ratio: 4/5; width: 100%; }
+  .about-copy h2 { margin: 20px 0 28px; }
+  .about-copy p { max-width: 560px; margin-bottom: 18px; color: #4a463f; }
+  .stats { display: flex; gap: clamp(24px, 4vw, 56px); margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line-dark); flex-wrap: wrap; }
+  .stats b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 72px); line-height: 1; }
+  .stats span { font-size: 13px; color: #6b675f; }
+
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: clamp(40px, 6vw, 88px); flex-wrap: wrap; }
+  .head h2 { margin-top: 18px; max-width: 14ch; }
+  .head > div { max-width: 900px; }
+
+  .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; }
+  :global(.type-photo) { aspect-ratio: 3/4; width: 100%; margin-bottom: 20px; }
+  .type .num { font-size: 12px; letter-spacing: .14em; color: #8a6d00; display: block; margin-bottom: 8px; }
+  .type p { margin-top: 10px; font-size: 15px; }
+
+  .craft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 110px); align-items: start; }
+  .craft-media { position: sticky; top: 110px; }
+  .craft h2 { margin: 20px 0 20px; } .lead2 { max-width: 520px; margin-bottom: 48px; }
+  .tl { list-style: none; }
+  .tl li { display: grid; grid-template-columns: 110px 1fr; gap: 24px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .tl .y { font-family: var(--serif); font-size: 28px; color: var(--yellow); font-style: italic; }
+  .tl h3 { font-size: 26px; margin-bottom: 6px; }
+
+  .fin { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+  .fin-card { padding: 36px 28px 44px 0; border-right: 1px solid var(--line); padding-left: 28px; transition: background .4s; }
+  .fin-card:first-child { padding-left: 0; } .fin-card:last-child { border-right: 0; }
+  .fin-card:hover { background: rgba(255,225,0,.05); }
+  .fin-card span { font-size: 12px; letter-spacing: .14em; color: var(--yellow); }
+  .fin-card h3 { margin: 40px 0 10px; }
+
+  .steps { position: relative; display: grid; gap: 0; }
+  .rail { position: absolute; left: 22px; top: 12px; bottom: 12px; width: 1px; background: var(--line-dark); }
+  .rail i { display: block; width: 100%; height: 100%; background: var(--black); transform-origin: top; transform: scaleY(0); }
+  .step { display: grid; grid-template-columns: 70px 1fr; gap: 24px; padding: 28px 0; }
+  .step b { width: 44px; height: 44px; display: grid; place-items: center; background: var(--yellow); color: var(--black); font-weight: 600; font-size: 13px; position: relative; z-index: 1; }
+  .step h3 { font-size: clamp(28px, 3vw, 44px); margin-bottom: 6px; } .step p { max-width: 560px; }
+
+  .vip { background: linear-gradient(180deg, var(--black), #15130a); border-block: 1px solid var(--line); }
+  .vip-in { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: center; }
+  .vip h2 { margin: 18px 0 20px; } .vip p { max-width: 540px; }
+  .vip-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+
+  .strips { padding: 20px 0; display: grid; gap: 20px; overflow: hidden; }
+  .strip { overflow: hidden; }
+  .strip-track { display: flex; width: max-content; }
+  .strip-set { display: flex; gap: 20px; padding-right: 20px; }
+  .strip a { display: block; width: clamp(200px, 22vw, 340px); aspect-ratio: 4/5; overflow: hidden; background: var(--coal); }
+  .strip img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+  .strip a:hover img { transform: scale(1.07); }
+
+  .type :global(img[src$="008.webp"]), .type :global(img[src$="010.webp"]) { object-fit: contain; background: #fff; padding: 10px; }
+  .type :global(img[src$="008.webp"]) { background: #c7d6cd; }
+  :global(.fin-photo) { aspect-ratio: 4/3; width: 100%; margin-bottom: 24px; }
+  .fin-card h3 { margin-top: 16px !important; }
+  .step { grid-template-columns: 70px 1fr minmax(0, 320px) !important; align-items: center; }
+  :global(.step-photo) { aspect-ratio: 16/10; width: 100%; }
+  .step :global(img[src$="009.webp"]) { object-fit: contain; background: #fff; }
+  .vip { overflow: hidden; padding-block: clamp(120px, 14vw, 220px); }
+  .vip-bg { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 50%; opacity: .35; }
+  .vip-bg img { width: 100%; height: 100%; object-fit: cover; }
+  .vip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,.96), rgba(10,10,10,.72)); }
+  .vip-in { position: relative; z-index: 1; }
+
+  @media (max-width: 680px) { .step { grid-template-columns: 60px 1fr !important; } :global(.step-photo) { grid-column: 2; } .vip-bg { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 25%; } }
+  @media (max-width: 980px) {
+    .about, .craft-grid, .vip-in { grid-template-columns: 1fr; }
+    .craft-media { position: static; }
+    .fin-card, .fin-card:first-child { border-right: 0; border-bottom: 1px solid var(--line); padding-left: 0; }
+  }
+  @media (max-width: 560px) { .tl li { grid-template-columns: 1fr; gap: 6px; } }
+</style>

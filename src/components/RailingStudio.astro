@@ -1,0 +1,366 @@
+---
+// Interactive, illustrative railing designer. All artwork is drawn in SVG.
+const FLOOR = 760, RISE = 52, RUN = 88, X0 = 110;
+const steps = Array.from({ length: 8 }, (_, i) => ({ x: X0 + i * RUN, y: FLOOR - (i + 1) * RISE }));
+const styles = [
+  { k: "turned", t: "Turned wood", d: "Classic shaped wood balusters", interest: "Wood balusters" },
+  { k: "twist", t: "Iron twist", d: "Square iron with a hand-twisted center", interest: "Metal balusters" },
+  { k: "scroll", t: "Iron scroll", d: "Ornamental curves for a grand stair", interest: "Metal balusters" },
+  { k: "cable", t: "Cable", d: "Clean horizontal lines, open view", interest: "Wood railings" },
+  { k: "glass", t: "Glass", d: "Clear panels under a wood handrail", interest: "Wood railings" },
+];
+const woods = [
+  { t: "Red Oak", c: "#b9824f", h: "#e0ad78", s: "#704522" },
+  { t: "White Oak", c: "#bd9d6c", h: "#e3c99c", s: "#7a6038" },
+  { t: "Maple", c: "#dcbd8c", h: "#f6e0ba", s: "#9a7a4c" },
+  { t: "Cherry", c: "#96482a", h: "#c4704a", s: "#552414" },
+  { t: "Walnut", c: "#5b3a27", h: "#8a6146", s: "#2e1c11" },
+];
+const metals = [
+  { t: "Matte black", c: "#17150f" },
+  { t: "Satin brass", c: "#b08a2e" },
+  { t: "Brushed steel", c: "#7d8286" },
+];
+const arrow = `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 12 2M5 2h7v7"/></svg>`;
+---
+<section class="pad studio" id="studio" data-spot>
+  <div class="ghost" aria-hidden="true">DESIGN</div>
+  <div class="wrap">
+    <div class="s-head">
+      <span class="eyebrow" data-reveal>Railing studio</span>
+      <h2 data-split>Build your railing. <em>Watch it come alive.</em></h2>
+      <p class="muted" data-reveal>Pick a baluster, a wood and a metal finish. Run your cursor or finger across the balusters.</p>
+    </div>
+
+    <div class="board" data-reveal>
+      <div class="stage">
+        <svg id="rs-svg" viewBox="0 80 1000 700" role="img" aria-label="Illustration of a staircase with the selected railing design" style={`--wood:${woods[0].c};--wood-hi:${woods[0].h};--wood-lo:${woods[0].s};--metal:${metals[0].c}`}>
+          <defs>
+            <linearGradient id="rs-wood" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" style="stop-color:var(--wood-lo)" /><stop offset=".38" style="stop-color:var(--wood-hi)" /><stop offset="1" style="stop-color:var(--wood-lo)" />
+            </linearGradient>
+            <linearGradient id="rs-tread" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" style="stop-color:var(--wood-hi)" /><stop offset="1" style="stop-color:var(--wood)" />
+            </linearGradient>
+            <radialGradient id="rs-glow"><stop offset="0" stop-color="#ffe100" stop-opacity=".95" /><stop offset="1" stop-color="#ffe100" stop-opacity="0" /></radialGradient>
+          </defs>
+
+          <g class="stairs">
+            {steps.map((s) => (
+              <g class="step">
+                <rect x={s.x} y={s.y} width={1000 - s.x} height={RISE} class="riser" />
+                <rect x={s.x - 10} y={s.y} width={RUN + 10} height="12" rx="4" fill="url(#rs-tread)" />
+                <ellipse class="lamp" cx={s.x + 44} cy={s.y + 20} rx="62" ry="26" fill="url(#rs-glow)" />
+                <rect class="led" x={s.x} y={s.y + 13} width={RUN - 6} height="3" rx="1.5" />
+              </g>
+            ))}
+            <g class="step"><rect x="804" y="344" width="196" height="12" fill="url(#rs-tread)" /></g>
+            <rect x="0" y={FLOOR} width="1000" height="20" class="floor" />
+          </g>
+
+          <g id="rs-fill"></g>
+
+          <g class="posts">
+            {[{ x: 126, top: 520, base: 708 }, { x: 842, top: 136, base: 344 }].map((p) => (
+              <g class="post">
+                <rect x={p.x - 17} y={p.top} width="34" height={p.base - p.top} fill="url(#rs-wood)" />
+                <rect x={p.x - 22} y={p.base - 36} width="44" height="36" rx="3" fill="url(#rs-wood)" />
+                <rect x={p.x - 23} y={p.top - 12} width="46" height="14" rx="4" fill="url(#rs-wood)" />
+                <path d={`M${p.x - 17} ${p.top - 12} Q${p.x} ${p.top - 40} ${p.x + 17} ${p.top - 12}Z`} fill="url(#rs-wood)" />
+              </g>
+            ))}
+          </g>
+
+          <g class="hand">
+            <path class="rail r1" pathLength="1" d="M112 563 L770 174 L1010 174" />
+            <path class="rail r2" pathLength="1" d="M112 556 L770 167 L1010 167" />
+            <path class="shine" pathLength="1" d="M112 556 L770 167 L1010 167" />
+          </g>
+        </svg>
+
+        <div class="chip" aria-live="polite"><i></i><span id="rs-label">{styles[0].t} · {woods[0].t}</span></div>
+        <button type="button" class="lights" id="rs-lights" aria-pressed="false"><b></b> Stair lights</button>
+      </div>
+
+      <div class="panel">
+        <div class="group">
+          <span class="lbl">1 · Baluster style</span>
+          <div class="styles">
+            {styles.map((s, i) => (
+              <button type="button" class:list={["opt", { on: i === 0 }]} aria-pressed={i === 0 ? "true" : "false"} data-style={s.k} data-t={s.t} data-interest={s.interest}>
+                <b>{s.t}</b><small>{s.d}</small><i class="timer"></i>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="group">
+          <span class="lbl">2 · Wood</span>
+          <div class="dots">
+            {woods.map((w, i) => <button type="button" class:list={["dot", { on: i === 0 }]} aria-pressed={i === 0 ? "true" : "false"} aria-label={w.t} title={w.t} style={`background:linear-gradient(135deg,${w.h},${w.c} 55%,${w.s})`} data-wood={w.t} data-c={w.c} data-h={w.h} data-s={w.s}></button>)}
+          </div>
+        </div>
+        <div class="group">
+          <span class="lbl">3 · Metal finish</span>
+          <div class="dots">
+            {metals.map((m, i) => <button type="button" class:list={["dot", { on: i === 0 }]} aria-pressed={i === 0 ? "true" : "false"} aria-label={m.t} title={m.t} style={`background:linear-gradient(135deg,#fff3,transparent 60%),${m.c}`} data-metal={m.t} data-c={m.c}></button>)}
+          </div>
+        </div>
+        <a class="btn btn-yellow cta" href="#contact" id="rs-quote">Quote this design <Fragment set:html={arrow} /></a>
+        <small class="fine">Illustrative preview. Your railing is made to measure.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+
+  const svg = document.getElementById("rs-svg") as unknown as SVGSVGElement;
+  const fill = document.getElementById("rs-fill") as unknown as SVGGElement;
+  const section = document.getElementById("studio")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const opts = [...section.querySelectorAll<HTMLButtonElement>(".opt")];
+  const woodBtns = [...section.querySelectorAll<HTMLButtonElement>("[data-wood]")];
+  const metalBtns = [...section.querySelectorAll<HTMLButtonElement>("[data-metal]")];
+
+  // geometry (matches the staircase drawn above)
+  const railY = (x: number) => Math.max(538 - (x - 154) * (52 / 88), 174);
+  const spots: [number, number][] = [];
+  for (let i = 0; i < 8; i++) for (const dx of [26, 68]) {
+    const x = 110 + i * 88 + dx;
+    if (Math.abs(x - 126) > 24 && Math.abs(x - 842) > 24) spots.push([x, 760 - (i + 1) * 52]);
+  }
+  for (const x of [884, 928, 972]) spots.push([x, 344]);
+
+  const turned = (x: number, base: number, top: number) => {
+    const h = base - top, y = (f: number) => (base - h * f).toFixed(1);
+    const side = (s: number) => {
+      const X = (w: number) => x + s * w;
+      return [
+        [X(9), y(0)], [X(9), y(.2)],
+        `C${X(3)} ${y(.22)} ${X(12)} ${y(.27)} ${X(11)} ${y(.36)}`,
+        `C${X(10)} ${y(.48)} ${X(3.5)} ${y(.62)} ${X(4)} ${y(.76)}`,
+        `L${X(8)} ${y(.8)}`, `L${X(7)} ${y(.84)}`, `L${X(7)} ${y(1)}`,
+      ];
+    };
+    const r = side(1);
+    const right = `M${x + 9} ${y(0)} L${x + 9} ${y(.2)} ${r.slice(2).join(" ")}`;
+    const left = `L${x - 7} ${y(1)} L${x - 7} ${y(.84)} L${x - 8} ${y(.8)} L${x - 4} ${y(.76)} C${x - 3.5} ${y(.62)} ${x - 10} ${y(.48)} ${x - 11} ${y(.36)} C${x - 12} ${y(.27)} ${x - 3} ${y(.22)} ${x - 9} ${y(.2)} L${x - 9} ${y(0)}Z`;
+    return `<path d="${right} ${left}" fill="url(#rs-wood)"/>`;
+  };
+  const bar = (x: number, base: number, top: number) =>
+    `<rect x="${x - 3.5}" y="${top}" width="7" height="${base - top}" class="m"/><rect x="${x - 7}" y="${base - 11}" width="14" height="11" rx="2" class="m"/>`;
+  const twist = (x: number, base: number, top: number, n: number) => {
+    let s = bar(x, base, top);
+    const centers = n % 2 ? [.36, .66] : [.52];
+    for (const c of centers) {
+      const mid = base - (base - top) * c;
+      for (let k = -3; k <= 3; k++) s += `<ellipse cx="${x}" cy="${mid + k * 7}" rx="${8 - Math.abs(k)}" ry="3.4" class="m" transform="rotate(-28 ${x} ${mid + k * 7})"/>`;
+    }
+    return s;
+  };
+  const scroll = (x: number, base: number, top: number, n: number) => {
+    if (n % 2) return twist(x, base, top, 0);
+    const m = base - (base - top) * .5;
+    const curl = (s: number) => `M${x} ${m} C${x + 22 * s} ${m - 6 * s} ${x + 22 * s} ${m - 42 * s} ${x + 4 * s} ${m - 40 * s} C${x - 9 * s} ${m - 38 * s} ${x - 5 * s} ${m - 20 * s} ${x + 7 * s} ${m - 25 * s}`;
+    return `${bar(x, base, top)}<path d="${curl(1)} ${curl(-1)}" class="ms"/>`;
+  };
+
+  const build = (kind: string) => {
+    if (kind === "cable") {
+      const mids = [338, 602].map((x) => {
+        const base = 760 - (Math.floor((x - 110) / 88) + 1) * 52;
+        return `<g class="bal"><rect x="${x - 8}" y="${railY(x)}" width="16" height="${base - railY(x)}" fill="url(#rs-wood)"/></g>`;
+      }).join("");
+      const lines = [30, 58, 86, 114, 142].map((o) => `<g class="bal"><path class="cab" d="M126 ${563 - 8 + o} L770 ${174 + o} L1000 ${174 + o}"/></g>`).join("");
+      return lines + mids;
+    }
+    if (kind === "glass") {
+      const spans: [number, number][] = [[148, 276], [290, 452], [466, 628], [642, 818], [866, 992]];
+      return spans.map(([a, b]) => {
+        const foot = (x: number) => (x >= 814 ? 344 : 760 - (x - 110) * (52 / 88) - 22);
+        const pts = [[a, railY(a) + 14], ...(a < 770 && b > 770 ? [[770, railY(770) + 14]] : []), [b, railY(b) + 14], [b, foot(b) - 8], ...(a < 814 && b > 814 ? [[814, 336]] : []), [a, foot(a) - 8]];
+        const mid = (a + b) / 2;
+        return `<g class="bal"><polygon class="pane" points="${pts.map((p) => p.join(",")).join(" ")}"/><path class="glint" d="M${mid - 20} ${railY(mid) + 100} L${mid + 30} ${railY(mid) + 28}"/><circle cx="${a + 12}" cy="${foot(a + 12) - 20}" r="5" class="m"/><circle cx="${b - 12}" cy="${foot(b - 12) - 20}" r="5" class="m"/></g>`;
+      }).join("");
+    }
+    return spots.map(([x, base], n) => {
+      const top = railY(x) - 2;
+      const body = kind === "turned" ? turned(x, base, top) : kind === "twist" ? twist(x, base, top, n) : scroll(x, base, top, n);
+      return `<g class="bal"><g class="sway"><rect x="${x - 20}" y="${top}" width="40" height="${base - top}" fill="transparent"/>${body}</g></g>`;
+    }).join("");
+  };
+
+  let style = "turned", wood = "Red Oak", metal = "Matte black", interest = "Wood balusters", title = "Turned wood";
+
+  const label = () => {
+    const l = document.getElementById("rs-label")!;
+    l.textContent = `${title} · ${wood}${style === "turned" ? "" : " · " + metal}`;
+  };
+
+  const drop = () => {
+    const bals = fill.querySelectorAll<SVGGElement>(".bal");
+    if (still || !bals.length) return;
+    bals.forEach((b) => (b.style.opacity = "0"));
+    animate(bals, { opacity: [0, 1], y: [-90, 0] }, { delay: stagger(Math.min(0.045, 0.5 / bals.length)), type: "spring", stiffness: 220, damping: 17 });
+  };
+
+  const draw = () => {
+    fill.innerHTML = build(style);
+    fill.querySelectorAll<SVGGElement>(".sway").forEach((g) => {
+      let busy = false;
+      g.addEventListener("pointerenter", () => {
+        if (busy || still) return;
+        busy = true;
+        g.animate({ transform: ["skewX(0deg)", "skewX(5deg)", "skewX(-3.5deg)", "skewX(2deg)", "skewX(-1deg)", "skewX(0deg)"] }, { duration: 750, easing: "ease-out" }).onfinish = () => (busy = false);
+      });
+    });
+  };
+
+  const press = (list: HTMLButtonElement[], b: HTMLButtonElement) =>
+    list.forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+
+  const setStyle = (b: HTMLButtonElement) => {
+    press(opts, b);
+    style = b.dataset.style!; title = b.dataset.t!; interest = b.dataset.interest!;
+    draw(); drop(); label();
+  };
+
+  // auto tour until the visitor takes over
+  let auto = !still, timer = 0, seen = false;
+  const stop = () => { auto = false; clearTimeout(timer); section.classList.remove("touring"); };
+  const tour = () => {
+    clearTimeout(timer);
+    if (!auto || !seen) return;
+    section.classList.add("touring");
+    timer = window.setTimeout(() => {
+      setStyle(opts[(opts.findIndex((o) => o.classList.contains("on")) + 1) % opts.length]);
+      tour();
+    }, 4500);
+  };
+
+  opts.forEach((b) => b.addEventListener("click", () => { stop(); setStyle(b); }));
+  woodBtns.forEach((b) => b.addEventListener("click", () => {
+    stop(); press(woodBtns, b); wood = b.dataset.wood!;
+    svg.style.setProperty("--wood", b.dataset.c!); svg.style.setProperty("--wood-hi", b.dataset.h!); svg.style.setProperty("--wood-lo", b.dataset.s!);
+    if (!still) animate(".studio .post, .studio .hand", { opacity: [0.35, 1] }, { duration: 0.6 });
+    label();
+  }));
+  metalBtns.forEach((b) => b.addEventListener("click", () => {
+    stop(); press(metalBtns, b); metal = b.dataset.metal!;
+    svg.style.setProperty("--metal", b.dataset.c!);
+    if (style === "turned") setStyle(opts[1]); else { drop(); label(); }
+  }));
+
+  const lights = document.getElementById("rs-lights")!;
+  lights.addEventListener("click", () => {
+    const on = section.classList.toggle("night");
+    lights.setAttribute("aria-pressed", String(on));
+  });
+
+  document.getElementById("rs-quote")!.addEventListener("click", () => {
+    stop();
+    const form = document.getElementById("quote") as HTMLFormElement | null;
+    if (!form) return;
+    form.querySelectorAll<HTMLInputElement>('input[name="type"]').forEach((r) => (r.checked = r.value === interest));
+    const msg = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+    const line = `I like this design: ${document.getElementById("rs-label")!.textContent}.`;
+    msg.value = /I like this design: [^\n]*/.test(msg.value) ? msg.value.replace(/I like this design: [^\n]*/, line) : [line, msg.value].filter(Boolean).join("\n");
+  });
+
+  draw();
+  if (!still) section.classList.add("pre");
+
+  let built = false;
+  inView(section.querySelector(".stage")!, () => {
+    seen = true;
+    if (!built && !still) {
+      built = true;
+      section.classList.remove("pre");
+      animate(".studio .step", { opacity: [0, 1], y: [70, 0] }, { delay: stagger(0.06), duration: 0.7, ease: [0.22, 1, 0.36, 1] });
+      animate(".studio .post", { opacity: [0, 1], y: [-160, 0] }, { delay: stagger(0.15, { startDelay: 0.55 }), type: "spring", stiffness: 160, damping: 15 });
+      const bals = fill.querySelectorAll<SVGGElement>(".bal");
+      bals.forEach((b) => (b.style.opacity = "0"));
+      animate(bals, { opacity: [0, 1], y: [-90, 0] }, { delay: stagger(0.045, { startDelay: 0.9 }), type: "spring", stiffness: 220, damping: 17 });
+      animate(".studio .rail", { strokeDashoffset: [1, 0], opacity: [1, 1] }, { delay: 1.7, duration: 1.1, ease: "easeInOut" });
+      setTimeout(() => section.classList.add("done"), 2800);
+    } else section.classList.add("done");
+    tour();
+    return () => { seen = false; clearTimeout(timer); section.classList.remove("touring"); };
+  }, { amount: 0.35 });
+</script>
+
+<style>
+  .studio { background: radial-gradient(900px 500px at 80% 0%, rgba(255,225,0,.13), transparent 70%), var(--black); overflow: hidden; }
+  .ghost { position: absolute; top: 2%; left: 0; width: 100%; text-align: center; font: 700 clamp(90px, 21vw, 360px)/1 var(--sans); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1px rgba(255,225,0,.13); pointer-events: none; }
+  .s-head { position: relative; text-align: center; max-width: 900px; margin: 0 auto clamp(36px, 5vw, 64px); }
+  .s-head h2 { margin: 16px 0 18px; text-wrap: balance; }
+  .s-head p { max-width: 520px; margin-inline: auto; }
+  .board { position: relative; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 20px; max-width: 1400px; margin-inline: auto; padding: 16px; border-radius: 34px; border: 1px solid var(--line); background: rgba(255,255,255,.035); box-shadow: 0 60px 120px -60px rgba(255,225,0,.28); }
+
+  .stage { position: relative; border-radius: 24px; overflow: hidden; display: flex; align-items: flex-end; background: radial-gradient(circle at 35% 25%, #fffaf0, #e6ddca 75%); transition: background .6s; }
+  .stage::before { content: ""; position: absolute; inset: 0; opacity: .5; background-image: linear-gradient(rgba(10,10,10,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(10,10,10,.06) 1px, transparent 1px); background-size: 40px 40px; }
+  .night .stage { background: radial-gradient(circle at 55% 55%, #8a7747, #17140d 78%); }
+  svg#rs-svg { position: relative; display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .riser { fill: #f7f2e6; stroke: rgba(10,10,10,.12); transition: fill .6s; }
+  .night .riser { fill: #2b261b; }
+  .floor { fill: var(--wood-lo); }
+  .lamp, .led { opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .led { fill: #fff3a0; }
+  .night .led { opacity: 1; } .night .lamp { opacity: .75; animation: breathe 2.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .45; } }
+  .step, .post { transition: opacity .2s; }
+  .post rect, .post path, .riser, .stairs rect { transition: fill .5s; }
+  .rail { fill: none; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; }
+  .r1 { stroke: var(--wood-lo); stroke-width: 26; transition: stroke .5s; }
+  .r2 { stroke: var(--wood); stroke-width: 12; transition: stroke .5s; }
+  .shine { fill: none; stroke: #fff6c2; stroke-width: 4; stroke-linecap: round; stroke-dasharray: .07 1; stroke-dashoffset: .08; opacity: 0; pointer-events: none; }
+  .done .shine { opacity: .9; animation: run 3.6s cubic-bezier(.6,0,.4,1) infinite; filter: drop-shadow(0 0 6px #ffe100); }
+  @keyframes run { 70%, 100% { stroke-dashoffset: -1.05; } }
+  .pre .step, .pre .post, .pre .rail, .pre #rs-fill { opacity: 0; }
+  .studio:not(.pre) #rs-fill { opacity: 1; }
+
+  #rs-fill :global(.m) { fill: var(--metal); }
+  #rs-fill :global(.ms) { fill: none; stroke: var(--metal); stroke-width: 5; stroke-linecap: round; }
+  #rs-fill :global(.sway) { transform-box: fill-box; transform-origin: 50% 0; cursor: grab; }
+  #rs-fill :global(.cab) { fill: none; stroke: var(--metal); stroke-width: 4.5; stroke-linejoin: round; }
+  #rs-fill :global(.pane) { fill: rgba(130,196,210,.28); stroke: rgba(60,130,145,.75); stroke-width: 2.5; }
+  .night #rs-fill :global(.pane) { fill: rgba(170,225,240,.2); stroke: rgba(210,245,255,.7); }
+  #rs-fill :global(.glint) { stroke: #fff; stroke-width: 9; stroke-linecap: round; opacity: .55; animation: glint 3s ease-in-out infinite; }
+  @keyframes -global-glint { 50% { opacity: .1; translate: 14px -20px; } }
+
+  .chip { position: absolute; left: 14px; top: 14px; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 28px); padding: 10px 18px; border-radius: 100px; background: rgba(10,10,10,.85); color: var(--cream); font-size: 13px; font-weight: 500; }
+  .chip i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 10px var(--yellow); }
+  .lights { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 10px; border: 0; border-radius: 100px; background: rgba(10,10,10,.85); color: var(--cream); font-size: 13px; cursor: pointer; }
+  .lights b { position: relative; width: 38px; height: 22px; border-radius: 20px; background: rgba(255,255,255,.2); transition: background .3s; }
+  .lights b::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: translate .35s cubic-bezier(.34,1.8,.5,1), background .3s; }
+  .night .lights b { background: var(--yellow); } .night .lights b::after { translate: 16px 0; background: var(--black); }
+
+  .panel { display: flex; flex-direction: column; gap: 24px; padding: clamp(8px, 1.4vw, 18px); }
+  .lbl { display: block; margin-bottom: 12px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--yellow); }
+  .styles { display: grid; gap: 8px; }
+  .opt { position: relative; overflow: hidden; display: grid; text-align: left; padding: 12px 18px; border-radius: 16px; border: 1px solid var(--line); background: transparent; cursor: pointer; transition: background .35s, color .35s, border-color .35s, translate .35s var(--ease); }
+  .opt:hover { border-color: var(--yellow); translate: 4px 0; }
+  .opt b { font-family: var(--serif); font-weight: 400; font-size: 21px; line-height: 1.25; }
+  .opt small { font-size: 12px; color: var(--muted); }
+  .opt.on { background: var(--yellow); border-color: var(--yellow); color: var(--black); }
+  .opt.on small { color: #4d4500; }
+  .timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--black); transform: scaleX(0); transform-origin: left; }
+  .touring .opt.on .timer { animation: fillbar 4.5s linear forwards; }
+  @keyframes fillbar { to { transform: scaleX(1); } }
+  .dots { display: flex; flex-wrap: wrap; gap: 12px; }
+  .dot { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); cursor: pointer; transition: scale .35s cubic-bezier(.34,1.8,.5,1), box-shadow .3s; }
+  .dot:hover { scale: 1.12; }
+  .dot.on { box-shadow: 0 0 0 3px var(--black), 0 0 0 5px var(--yellow); scale: 1.08; }
+  .cta { justify-content: center; border-radius: 100px; padding: 18px; font-weight: 600; margin-top: auto; }
+  .fine { margin-top: -14px; text-align: center; font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 980px) {
+    .board { grid-template-columns: minmax(0, 1fr); padding: 10px; border-radius: 26px; }
+    .stage { flex-direction: column; justify-content: flex-end; padding-top: 52px; }
+    .lights { top: 62px; left: 14px; right: auto; bottom: auto; }
+    .styles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .opt { padding: 13px 14px; } .opt small { display: none; } .opt b { font-size: 17px; white-space: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) { .done .shine, .night .lamp { animation: none; } #rs-fill :global(.glint) { animation: none; } }
+</style>

@@ -1,0 +1,93 @@
+---
+import LockIcon from "../components/LockIcon.astro";
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { photo, thumb } from "../data/site";
+import gallery from "../data/gallery.json";
+// Public selection only. The full set stays in the password catalog.
+const picks = ["034","041","021","074","129","071","016","113","001","027","022","030","153","143","114","095","011","023","028","036","063","050","047","031","105","126","138","057","058","068","072","085","101","111","118","140","157","146","083","092","099","121","013","020","038","049","088","139"];
+const items = picks.map((id) => gallery.find((g) => g.id === id)!).filter(Boolean);
+const cats = ["All", ...new Set(items.map((i) => i.cat))];
+---
+<Base title="Gallery | Wood Railings of LI" description="Photos of wood railings, iron balusters and modern staircases by Wood Railings of LI.">
+  <PageHero crumb="Gallery" title="Our work," accent="up close." text="A selection of staircases and railings. Tap any photo to see it full size." image={photo("106")} />
+
+  <section class="gal">
+    <div class="wrap">
+      <div class="filters">{cats.map((c, i) => <button class:list={["chip", { on: i === 0 }]} data-c={c}>{c}</button>)}</div>
+      <div class="masonry" id="masonry">
+        {items.map((g) => (
+          <button class="shot" data-cat={g.cat} data-full={photo(g.id)} data-cursor="Zoom" data-reveal>
+            <img src={thumb(g.id)} width={g.w} height={g.h} alt={`${g.cat} project`} loading="lazy" />
+            <span>{g.cat}</span>
+          </button>
+        ))}
+      </div>
+      <div class="vault" data-reveal>
+        <div><h3>Want to see all {gallery.length} photos?</h3><p class="muted">The complete collection is in our private catalog.</p></div>
+        <a class="btn btn-yellow" href="/catalog"><LockIcon /> Open private catalog ↗</a>
+      </div>
+    </div>
+    <dialog id="box" aria-label="Photo viewer">
+      <img id="big" alt="Railing project" />
+      <div class="ctl"><button id="prev" aria-label="Previous">←</button><span id="pos"></span><button id="next" aria-label="Next">→</button><button id="close" aria-label="Close">✕</button></div>
+    </dialog>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<script>
+  const shots = [...document.querySelectorAll<HTMLElement>(".shot")];
+  const chips = [...document.querySelectorAll<HTMLElement>(".chip")];
+  const box = document.getElementById("box") as HTMLDialogElement;
+  const big = document.getElementById("big") as HTMLImageElement;
+  let view = shots, cur = 0;
+
+  chips.forEach((c) => c.addEventListener("click", () => {
+    chips.forEach((x) => x.classList.toggle("on", x === c));
+    view = shots.filter((s) => c.dataset.c === "All" || s.dataset.cat === c.dataset.c);
+    shots.forEach((s) => (s.hidden = !view.includes(s)));
+    view.forEach((s, i) => {
+      s.style.opacity = "1"; s.style.transform = "none";
+      s.animate([{ opacity: 0, translate: "0 40px" }, { opacity: 1, translate: "0 0" }], { duration: 600, delay: (i % 12) * 50, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+    });
+  }));
+
+  function open(n: number) {
+    cur = (n + view.length) % view.length;
+    big.src = view[cur].dataset.full!;
+    document.getElementById("pos")!.textContent = `${cur + 1} / ${view.length}`;
+    big.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "scale(1)" }], { duration: 450, easing: "cubic-bezier(.22,1,.36,1)" });
+  }
+  shots.forEach((s) => s.addEventListener("click", () => { open(view.indexOf(s)); box.showModal(); }));
+  document.getElementById("prev")!.addEventListener("click", () => open(cur - 1));
+  document.getElementById("next")!.addEventListener("click", () => open(cur + 1));
+  document.getElementById("close")!.addEventListener("click", () => box.close());
+  box.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") open(cur - 1); if (e.key === "ArrowRight") open(cur + 1); });
+</script>
+
+<style>
+  .gal { padding: 50px 0 110px; }
+  .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 44px; }
+  .chip { background: none; border: 1px solid var(--line); border-radius: 100px; padding: 11px 22px; font-size: 13px; cursor: pointer; transition: all .3s var(--ease); }
+  .chip:hover { border-color: var(--yellow); transform: translateY(-3px); }
+  .chip.on { background: var(--yellow); border-color: var(--yellow); color: var(--black); box-shadow: 0 8px 28px -8px var(--yellow); }
+  .masonry { columns: 4 260px; column-gap: 18px; }
+  .shot { position: relative; display: block; width: 100%; margin-bottom: 18px; break-inside: avoid; border: 0; padding: 0; border-radius: 18px; overflow: hidden; background: var(--coal); cursor: zoom-in; }
+  .shot[hidden] { display: none; }
+  .shot img { width: 100%; height: auto; transition: scale .8s var(--ease); }
+  .shot:hover img { scale: 1.08; }
+  .shot span { position: absolute; left: 12px; bottom: 12px; padding: 7px 14px; border-radius: 100px; background: var(--yellow); color: var(--black); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: 0; translate: 0 12px; transition: .4s var(--ease); }
+  .shot:hover span, .shot:focus-visible span { opacity: 1; translate: 0 0; }
+  .vault { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 44px; padding: clamp(26px, 4vw, 48px); border-radius: 26px; border: 1px solid rgba(255,225,0,.35); background: linear-gradient(120deg, #1d1a08, var(--ink)); }
+  .vault .btn { border-radius: 100px; }
+  dialog { margin: auto; background: var(--black); border: 1px solid rgba(255,225,0,.35); border-radius: 18px; padding: 16px; max-width: 94vw; color: var(--cream); }
+  dialog::backdrop { background: rgba(0,0,0,.86); backdrop-filter: blur(14px); }
+  dialog img { max-height: 76vh; max-width: 100%; margin: 0 auto; border-radius: 10px; }
+  .ctl { display: flex; justify-content: center; align-items: center; gap: 16px; padding-top: 12px; font-size: 13px; }
+  .ctl button { width: 44px; height: 44px; border-radius: 50%; background: none; border: 1px solid var(--line); cursor: pointer; }
+  .ctl button:hover { background: var(--yellow); color: var(--black); }
+  @media (max-width: 560px) { .masonry { columns: 2; column-gap: 10px; } .shot { margin-bottom: 10px; border-radius: 12px; } }
+</style>

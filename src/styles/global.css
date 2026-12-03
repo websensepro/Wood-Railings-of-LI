@@ -1,0 +1,105 @@
+@import "@fontsource-variable/fraunces/index.css";
+@import "@fontsource-variable/fraunces/wght-italic.css";
+@import "@fontsource-variable/inter/index.css";
+
+:root {
+  --black: #0a0a0a;
+  --ink: #141414;
+  --coal: #1b1b1b;
+  --line: rgba(255, 255, 255, 0.14);
+  --line-dark: rgba(10, 10, 10, 0.14);
+  --yellow: #ffe100;
+  --cream: #f3efe6;
+  --paper: #fbf9f4;
+  --muted: #8d8a82;
+  --serif: "Fraunces Variable", Georgia, serif;
+  --sans: "Inter Variable", system-ui, sans-serif;
+  --gutter: clamp(20px, 4vw, 64px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--black);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img, video { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+::selection { background: var(--yellow); color: var(--black); }
+
+.wrap { padding-inline: var(--gutter); max-width: 1680px; margin-inline: auto; }
+.light { background: var(--cream); color: var(--ink); }
+.light .muted { color: #6b675f; }
+.muted { color: var(--muted); }
+
+.eyebrow {
+  font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 12px;
+}
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--yellow); }
+.light .eyebrow::before { background: var(--black); }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.02; letter-spacing: -0.02em; }
+h1 { font-size: clamp(48px, 8.2vw, 128px); }
+h2 { font-size: clamp(36px, 5.2vw, 80px); }
+h3 { font-size: clamp(24px, 2.4vw, 36px); line-height: 1.1; }
+em { font-style: italic; color: var(--yellow); }
+.light em { color: #8a6d00; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 12px; padding: 16px 26px;
+  font-size: 14px; font-weight: 500; letter-spacing: 0.02em; border: 1px solid transparent;
+  cursor: pointer; transition: background .35s var(--ease), color .35s var(--ease), transform .35s var(--ease);
+}
+.btn svg { width: 14px; height: 14px; transition: transform .35s var(--ease); }
+.btn:hover svg { transform: translate(3px, -3px); }
+.btn-yellow { background: var(--yellow); color: var(--black); }
+.btn-yellow:hover { background: var(--cream); }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--cream); }
+.btn-ghost:hover { border-color: var(--yellow); color: var(--yellow); }
+.light .btn-ghost { border-color: var(--line-dark); color: var(--ink); }
+.light .btn-ghost:hover { border-color: var(--ink); color: var(--ink); background: var(--yellow); }
+.link { border-bottom: 1px solid currentColor; padding-bottom: 2px; font-size: 14px; transition: color .3s; }
+.link:hover { color: var(--yellow); }
+.light .link:hover { color: #8a6d00; }
+
+section { position: relative; }
+.pad { padding-block: clamp(80px, 11vw, 180px); }
+
+/* Photo placeholder: wood-grain until a real photo is dropped into /public/images */
+.photo {
+  position: relative; overflow: hidden; background-color: #2a2217;
+  background-image:
+    repeating-linear-gradient(92deg, rgba(255,225,0,.05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, rgba(0,0,0,.28) 0 1px, transparent 1px 14px),
+    linear-gradient(160deg, #3b2d1c, #1a140c 70%);
+}
+.photo img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.photo .ph-label {
+  position: absolute; inset: auto 14px 12px auto; font-size: 10px; letter-spacing: .14em;
+  text-transform: uppercase; color: rgba(255,255,255,.35);
+}
+
+/* reveal initial state (JS removes via motion). Visible without JS. */
+.js [data-reveal] { opacity: 0; transform: translateY(32px); }
+.js [data-split] .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .06em .16em 0; margin: 0 -.06em -.16em 0; }
+.js [data-split] .w > span { display: inline-block; transform: translateY(105%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1 !important; transform: none !important; }
+  .js [data-split] .w > span { transform: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* Lock icon inside buttons: shackle lifts on hover */
+.btn svg.lock-ico, .btn:hover svg.lock-ico { width: 19px; height: 19px; flex: none; transform: none; color: var(--yellow); }
+.btn-yellow svg.lock-ico, .light .btn svg.lock-ico { color: currentColor; }
+.lock-ico .sh { transition: transform .35s cubic-bezier(.34,1.8,.5,1); }
+.btn:hover .lock-ico .sh { transform: translateY(-2px); }

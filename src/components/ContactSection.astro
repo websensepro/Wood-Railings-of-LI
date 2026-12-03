@@ -1,0 +1,95 @@
+---
+import { site, img } from "../data/site";
+interface Props { heading?: boolean }
+const { heading = true } = Astro.props;
+const arrow = `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 12 2M5 2h7v7"/></svg>`;
+---
+  <!-- CONTACT -->
+  <section class="light pad" id="contact">
+    <div class="wrap">
+      {heading && <div class="c-head">
+        <span class="eyebrow" data-reveal>Get in touch</span>
+        <h2 data-split>Have a project in mind? <em>Let's talk railings.</em></h2>
+        <p class="muted" data-reveal>Tell us about your staircase and we will get back to you with next steps and a free measurement.</p>
+      </div>}
+      <div class="contact">
+        <aside class="c-photo" data-reveal>
+          <img src={img.contact} alt="Finished staircase with wood handrail" loading="lazy" />
+          <div class="c-info">
+            <a href={site.phoneHref}><small>Call us</small>{site.phone}</a>
+            <a href={`mailto:${site.email}`}><small>Email</small>{site.email}</a>
+            <span><small>Serving</small>{site.region}</span>
+          </div>
+        </aside>
+        <form class="form" id="quote" data-reveal data-delay="0.1">
+          <div class="full"><h3>Request a <em>free quote</em></h3></div>
+          <label>Name<input name="name" required autocomplete="name" placeholder="Your full name" /></label>
+          <label>Phone<input name="phone" type="tel" autocomplete="tel" placeholder="(516) 000-0000" /></label>
+          <label class="full">Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com" /></label>
+          <fieldset class="full">
+            <legend>I'm interested in</legend>
+            <div class="picks">
+              {["Wood railings", "Wood balusters", "Metal balusters", "Posts & newels", "Not sure yet"].map((o, i) => (
+                <label class="pick"><input type="radio" name="type" value={o} checked={i === 0} /><span>{o}</span></label>
+              ))}
+            </div>
+          </fieldset>
+          <label class="full">Project details<textarea name="message" rows="4" placeholder="Tell us about your stairs: how many flights, style you like, timeline…"></textarea></label>
+          <button class="btn btn-yellow full" type="submit">Request a quote <Fragment set:html={arrow} /></button>
+          <p class="note full" id="form-note" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+<script>
+  // Opens the visitor's mail client with the form filled in. Replace with a form
+  // backend (Formspree, Resend, etc.) when ready; see README.
+  import { site } from "../data/site";
+  const f = document.getElementById("quote") as HTMLFormElement | null;
+  f?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f).entries());
+    const body = `Name: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nInterest: ${d.type}\n\n${d.message}`;
+    location.href = `mailto:${site.email}?subject=${encodeURIComponent("Quote request: " + d.type)}&body=${encodeURIComponent(body)}`;
+    const n = document.getElementById("form-note"); if (n) n.textContent = "Opening your email app…";
+  });
+</script>
+
+<style>
+  .c-head { text-align: center; max-width: 980px; margin: 0 auto clamp(36px, 5vw, 64px); }
+  .c-head h2 { font-size: clamp(36px, 5vw, 76px); margin: 16px 0 18px; text-wrap: balance; }
+  .c-head p { max-width: 520px; margin-inline: auto; }
+  .contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: stretch; max-width: 1320px; margin-inline: auto; }
+  .c-photo { position: relative; overflow: hidden; border-radius: 28px; min-height: 520px; background: var(--ink); color: var(--cream); display: flex; align-items: flex-end; }
+  .c-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .c-photo:hover img { transform: scale(1.06); }
+  .c-info { position: relative; width: 100%; margin: 16px; padding: 8px 24px; border-radius: 20px; background: rgba(10,10,10,.76); backdrop-filter: blur(16px); }
+  .c-info > * { display: block; padding: 16px 0; font-size: clamp(17px, 1.5vw, 21px); font-weight: 600; overflow-wrap: anywhere; transition: color .3s, padding-left .4s var(--ease); }
+  .c-info > * + * { border-top: 1px solid var(--line); }
+  .c-info a:hover { color: var(--yellow); padding-left: 8px; }
+  .c-info small { display: block; font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--yellow); margin-bottom: 2px; }
+  .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-content: start; padding: clamp(22px, 3.4vw, 48px); border-radius: 28px; background: var(--black); color: var(--cream); box-shadow: 0 40px 80px -40px rgba(10,10,10,.55); }
+  .form .full { grid-column: 1 / -1; min-width: 0; }
+  .form h3 { font-size: clamp(28px, 3vw, 42px); margin-bottom: 6px; }
+  .form h3 em { color: var(--yellow); }
+  .form label:not(.pick), .form legend { display: grid; gap: 8px; min-width: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #a8a398; }
+  .form fieldset { border: 0; }
+  .form legend { margin-bottom: 10px; }
+  .form input:not([type="radio"]), .form textarea { width: 100%; background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 14px; padding: 15px 18px; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--cream); outline: none; transition: border-color .3s, box-shadow .3s, background .3s; }
+  .form textarea { resize: vertical; min-height: 120px; }
+  .form input::placeholder, .form textarea::placeholder { color: #6f6b63; }
+  .form input:focus, .form textarea:focus { border-color: var(--yellow); background: rgba(255,225,0,.05); box-shadow: 0 0 0 4px rgba(255,225,0,.14); }
+  .picks { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pick { position: relative; cursor: pointer; }
+  .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pick span { display: block; padding: 11px 18px; border-radius: 100px; border: 1px solid var(--line); font-size: 14px; transition: all .3s var(--ease); }
+  .pick:hover span { border-color: var(--yellow); transform: translateY(-2px); }
+  .pick input:checked + span { background: var(--yellow); border-color: var(--yellow); color: var(--black); font-weight: 600; }
+  .pick input:focus-visible + span { outline: 2px solid var(--cream); outline-offset: 2px; }
+  .form button { justify-content: center; border-radius: 100px; padding: 19px; font-weight: 600; font-size: 15px; margin-top: 6px; }
+  .form button:hover { background: var(--cream); color: var(--black); }
+  .note { font-size: 14px; color: #a8a398; min-height: 1.2em; margin-top: -8px; }
+
+  @media (max-width: 980px) { .contact { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .form { grid-template-columns: minmax(0, 1fr); } .c-photo { min-height: 440px; } }
+</style>

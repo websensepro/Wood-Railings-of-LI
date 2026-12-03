@@ -1,0 +1,78 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Photo from "../components/Photo.astro";
+import { photo, timeline, woods, types } from "../data/site";
+import gallery from "../data/gallery.json";
+const values = [
+  { t: "Made to measure", d: "Every rail, post and baluster is sized and fitted to your staircase." },
+  { t: "Wood and iron together", d: "Warm timber handrails paired with the baluster style that suits your home." },
+  { t: "Details that last", d: "Careful joints, solid posts and a finish matched to your floors and trim." },
+];
+---
+<Base title="About Us | Wood Railings of LI" description="About Wood Railings of LI: custom wood railings and balusters across Long Island, NY.">
+  <PageHero crumb="About Us" title="Railings built with" accent="real care." text="We design, make and install custom stair railings for homes across Long Island." image={photo("105")} />
+
+  <section class="light pad">
+    <div class="wrap split">
+      <div data-clip><Photo src={photo("153")} alt="White staircase with wood handrail and box newel" class="tall" parallax /></div>
+      <div>
+        <span class="eyebrow" data-reveal>Our story</span>
+        <h2 data-split>We build railings that become part of the <em>architecture.</em></h2>
+        <p data-reveal>A staircase is often the first thing you see when you walk into a home. Wood Railings of LI focuses on making that first look count, with interior wood railings and wood or metal balusters.</p>
+        <p data-reveal>Whether you are updating one flight or finishing a whole new house, we help you choose the style and fit it to your space.</p>
+        <div class="stats" data-reveal>
+          <div><b data-count={gallery.length}>{gallery.length}</b><span>Photos in our catalog</span></div>
+          <div><b data-count={types.length}>{types.length}</b><span>Railing styles</span></div>
+          <div><b data-count={woods.length}>{woods.length}</b><span>Wood choices</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pad" data-spot>
+    <div class="wrap">
+      <span class="eyebrow" data-reveal>What matters to us</span>
+      <h2 data-split class="mt">Simple promises, <em>done properly.</em></h2>
+      <div class="values">
+        {values.map((v, i) => <article data-reveal data-delay={i * 0.1} data-tilt><b>0{i + 1}</b><h3>{v.t}</h3><p class="muted">{v.d}</p></article>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="light pad">
+    <div class="wrap split rev">
+      <div>
+        <span class="eyebrow" data-reveal>How we work</span>
+        <h2 data-split>Craft supported by <em>precision.</em></h2>
+        <ol>{timeline.map((s) => <li data-reveal><span>{s.y}</span><div><h3>{s.t}</h3><p>{s.d}</p></div></li>)}</ol>
+      </div>
+      <div data-clip><Photo src={photo("114")} alt="Curved staircase during installation" class="tall" parallax /></div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 110px); align-items: center; }
+  .rev { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  :global(.tall) { aspect-ratio: 4/5; width: 100%; }
+  .split h2 { margin: 20px 0 28px; font-size: clamp(36px, 4.4vw, 68px); }
+  .split p { max-width: 560px; margin-bottom: 18px; color: #4a463f; }
+  .stats { display: flex; flex-wrap: wrap; gap: 48px; margin-top: 36px; padding-top: 30px; border-top: 1px solid var(--line-dark); }
+  .stats b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 70px); line-height: 1; }
+  .stats span { font-size: 13px; color: #6b675f; }
+  .mt { margin: 18px 0 56px; max-width: 14ch; }
+  .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .values article { padding: 36px 30px 40px; border: 1px solid var(--line); border-radius: 22px; background: var(--ink); }
+  .values b { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--yellow); color: var(--black); margin-bottom: 42px; }
+  .values h3 { margin-bottom: 12px; }
+  ol { list-style: none; }
+  li { display: grid; grid-template-columns: 100px 1fr; gap: 20px; padding: 24px 0; border-top: 1px solid var(--line-dark); }
+  li span { font-family: var(--serif); font-style: italic; font-size: 26px; color: #8a6d00; }
+  li h3 { font-size: 26px; margin-bottom: 4px; } li p { margin: 0; }
+  @media (max-width: 980px) { .split, .rev { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { li { grid-template-columns: 1fr; gap: 4px; } }
+</style>

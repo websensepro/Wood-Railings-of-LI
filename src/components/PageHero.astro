@@ -1,0 +1,23 @@
+---
+interface Props { crumb: string; title: string; accent: string; text: string; image: string }
+const { crumb, title, accent, text, image } = Astro.props;
+---
+<section class="ph" data-spot>
+  <div class="bg" data-parallax><img src={image} alt="" /></div>
+  <div class="wrap in">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><i>/</i><span>{crumb}</span></nav>
+    <h1 data-split>{title} <em>{accent}</em></h1>
+    <p data-reveal>{text}</p>
+  </div>
+</section>
+<style>
+  .ph { position: relative; min-height: 72svh; display: flex; align-items: flex-end; padding: 180px 0 70px; overflow: hidden; }
+  .bg { position: absolute; inset: 0; overflow: hidden; }
+  .bg img { width: 100%; height: 100%; object-fit: cover; }
+  .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--black) 4%, rgba(10,10,10,.72) 45%, rgba(10,10,10,.5)); }
+  .in { position: relative; z-index: 1; width: 100%; }
+  h1 { font-size: clamp(46px, 7.4vw, 118px); max-width: 14ch; margin: 20px 0 22px; }
+  p { max-width: 560px; font-size: 18px; color: #d8d3c6; }
+  .crumb { display: inline-flex; gap: 10px; padding: 9px 18px; border-radius: 100px; border: 1px solid rgba(255,225,0,.4); background: rgba(10,10,10,.5); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+  .crumb i { font-style: normal; color: var(--muted); } .crumb span { color: var(--yellow); } .crumb a:hover { color: var(--yellow); }
+</style>

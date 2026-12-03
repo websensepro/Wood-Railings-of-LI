@@ -1,0 +1,43 @@
+---
+import "../styles/global.css";
+import "../styles/fx.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+interface Props { title: string; description?: string; bare?: boolean }
+const { title, description = "Custom wood railings, wood balusters and metal balusters for stairs and balconies across Long Island, NY.", bare = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a0a0a" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/logo.jpg" />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      try {
+        if (!sessionStorage.getItem("wrl-seen") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.documentElement.classList.add("boot"); sessionStorage.setItem("wrl-seen", "1");
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="boot-screen" aria-hidden="true"><div><img src="/logo.png" alt="" /><i></i></div></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" /></svg><b></b></div>
+    <Header />
+    <main><slot /></main>
+    {!bare && <Footer />}
+    <script>
+      import "../scripts/motion.ts";
+      import "../scripts/fx.ts";
+    </script>
+  </body>
+</html>

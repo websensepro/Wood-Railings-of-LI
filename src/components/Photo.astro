@@ -1,0 +1,8 @@
+---
+interface Props { src: string; alt?: string; class?: string; label?: string; parallax?: boolean; eager?: boolean }
+const { src, alt = "", class: cls = "", label, parallax = false, eager = false } = Astro.props;
+---
+<div class={`photo ${cls}`} data-parallax={parallax ? "" : undefined}>
+  <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async"
+    onerror="this.style.display='none'" />
+</div>

@@ -1,0 +1,23 @@
+---
+import { site, link } from "../data/site";
+---
+<footer class="ft">
+  <div class="wrap">
+    <div class="big" data-reveal>Wood Railings <em>of LI</em></div>
+    <div class="row">
+      <div><span class="eyebrow">Call</span><a href={site.phoneHref}>{site.phone}</a></div>
+      <div><span class="eyebrow">Email</span><a href={`mailto:${site.email}`}>{site.email}</a></div>
+      <div><span class="eyebrow">Serving</span><p>{site.region}</p></div>
+      <div><span class="eyebrow">Explore</span><p><a href="/">Home</a> · <a href={link("about", "about")}>About Us</a> · <a href={link("services", "railings")}>Services</a> · <a href={link("gallery", "projects")}>Gallery</a> · <a href="/catalog">Catalog</a> · <a href={link("contact", "contact")}>Contact Us</a></p></div>
+    </div>
+    <div class="legal"><span>© {new Date().getFullYear()} {site.name}. All rights reserved.</span><a href="#hdr">Back to top ↑</a></div>
+  </div>
+</footer>
+<style>
+  .ft { padding-block: 80px 32px; border-top: 1px solid var(--line); }
+  .big { font-family: var(--serif); font-size: clamp(44px, 9vw, 150px); line-height: 1; letter-spacing: -.03em; margin-bottom: 72px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; padding-bottom: 56px; }
+  .row .eyebrow { display: flex; margin-bottom: 14px; color: var(--muted); }
+  .row a, .row p { font-size: 17px; } .row a:hover { color: var(--yellow); }
+  .legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 24px; font-size: 13px; color: var(--muted); }
+</style>

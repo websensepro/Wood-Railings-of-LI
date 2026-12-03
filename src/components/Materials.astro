@@ -1,0 +1,94 @@
+---
+import { photo } from "../data/site";
+// The photos show finished work in a similar tone. They are not certified species samples.
+const woods = [
+  { t: "Red Oak", d: "Bold, open grain with a warm tone. Takes stain very well.", tone: "#b98557", src: "071" },
+  { t: "White Oak", d: "Tighter grain and a calm, light brown color. Very durable.", tone: "#c3a578", src: "062" },
+  { t: "Maple", d: "Smooth, fine grain with a pale, creamy look.", tone: "#e2c9a0", src: "113" },
+  { t: "Poplar", d: "Even and smooth, a favorite for painted railings.", tone: "#d6d3bd", src: "063" },
+  { t: "Ash", d: "Light color with a strong, lively grain.", tone: "#cdb28a", src: "088" },
+  { t: "Cherry", d: "Rich reddish brown that deepens beautifully with age.", tone: "#94492c", src: "039" },
+  { t: "Walnut", d: "Deep chocolate tones for a dramatic, elegant finish.", tone: "#4e3223", src: "083" },
+];
+---
+<section class="light pad" id="materials">
+  <div class="wrap mat">
+    <div class="text">
+      <span class="eyebrow" data-reveal>Materials</span>
+      <h2 data-split>The material <em>matters.</em></h2>
+      <p class="muted" data-reveal>Every species has its own grain and character. Tap or hover a wood to see its tone.</p>
+    </div>
+    <div class="media">
+      <div class="stage">
+        {woods.map((w, i) => <img class:list={{ on: i === 0 }} src={photo(w.src)} alt={`Railing example for ${w.t} tone`} loading="lazy" />)}
+        <div class="info" aria-live="polite">
+          <i id="swatch" style={`background:${woods[0].tone}`}></i>
+          <div><b id="wname">{woods[0].t}</b><span id="wdesc">{woods[0].d}</span></div>
+        </div>
+      </div>
+      <small>Photos are project examples. Ask us for real wood samples.</small>
+    </div>
+    <ul class="woods">
+      {woods.map((w, i) => (
+        <li>
+          <button type="button" class:list={{ on: i === 0 }} aria-pressed={i === 0 ? "true" : "false"} data-i={i} data-t={w.t} data-d={w.d} data-tone={w.tone}>
+            <span>0{i + 1}</span><b>{w.t}</b><i style={`background:${w.tone}`}></i>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  const btns = [...document.querySelectorAll<HTMLButtonElement>(".woods button")];
+  const imgs = [...document.querySelectorAll<HTMLImageElement>(".stage img")];
+  const pick = (b: HTMLButtonElement) => {
+    if (b.classList.contains("on")) return;
+    const i = Number(b.dataset.i);
+    btns.forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    imgs.forEach((m, k) => { m.loading = "eager"; m.classList.toggle("on", k === i); });
+    document.getElementById("wname")!.textContent = b.dataset.t!;
+    document.getElementById("wdesc")!.textContent = b.dataset.d!;
+    document.getElementById("swatch")!.style.background = b.dataset.tone!;
+    document.querySelector(".info")!.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 0" }], { duration: 500, easing: "cubic-bezier(.22,1,.36,1)" });
+  };
+  btns.forEach((b) => {
+    b.addEventListener("click", () => pick(b));
+    b.addEventListener("focus", () => pick(b));
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pick(b); });
+  });
+</script>
+
+<style>
+  .mat { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "text media" "list media"; grid-template-rows: auto 1fr; column-gap: clamp(32px, 6vw, 110px); }
+  .text { grid-area: text; }
+  h2 { margin: 18px 0 24px; }
+  .text p { max-width: 480px; margin-bottom: 32px; }
+  .media { grid-area: media; align-self: start; position: sticky; top: 110px; }
+  .stage { position: relative; height: min(76vh, 760px); border-radius: 24px; overflow: hidden; background: var(--ink); }
+  .stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.12; transition: opacity .7s var(--ease), scale 1.4s var(--ease); }
+  .stage > img.on { opacity: 1; scale: 1; }
+  .info { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 18px; align-items: center; padding: 18px 20px; border-radius: 18px; background: rgba(10,10,10,.78); color: var(--cream); backdrop-filter: blur(16px); }
+  .info i { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--yellow); transition: background .4s; }
+  .info b { display: block; font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.15; }
+  .info span { display: block; font-size: 14px; color: #cfcabd; line-height: 1.45; }
+  .media small { display: block; margin-top: 10px; font-size: 12px; color: #6b675f; }
+  .woods { grid-area: list; list-style: none; }
+  .woods li { border-top: 1px solid var(--line-dark); }
+  .woods button { display: flex; align-items: center; gap: 22px; width: 100%; padding: 12px 16px 12px 4px; border: 0; border-radius: 14px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; transition: background .4s var(--ease), color .3s, padding .4s var(--ease); }
+  .woods button span { font-size: 12px; letter-spacing: .14em; color: #6b675f; }
+  .woods button b { flex: 1; font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.2vw, 50px); line-height: 1.2; }
+  .woods button i { flex: none; width: 22px; height: 22px; border-radius: 50%; scale: .6; transition: scale .4s var(--ease); }
+  .woods button.on { background: var(--black); color: var(--yellow); padding-left: 22px; padding-right: 22px; }
+  .woods button.on span { color: var(--cream); }
+  .woods button.on i { scale: 1.35; box-shadow: 0 0 0 2px var(--yellow); }
+  @media (max-width: 980px) {
+    .mat { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "media" "list"; grid-template-rows: none; }
+    .media { top: 88px; z-index: 2; background: var(--cream); padding-bottom: 8px; }
+    .stage { height: 40vh; }
+    .info { left: 10px; right: 10px; bottom: 10px; padding: 12px 14px; gap: 12px; }
+    .info i { width: 38px; height: 38px; } .info b { font-size: 21px; } .info span { font-size: 12px; }
+    .media small { display: none; }
+  }
+</style>

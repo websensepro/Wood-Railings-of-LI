@@ -1,0 +1,15 @@
+---
+import { site } from "../data/site";
+---
+<section class="cta" data-spot>
+  <div class="wrap" data-reveal>
+    <h2>Ready for a staircase <em>you love?</em></h2>
+    <div><a class="btn btn-yellow" href="/contact">Get a free quote ↗</a><a class="btn btn-ghost" href={site.phoneHref}>Call {site.phone}</a></div>
+  </div>
+</section>
+<style>
+  .cta { padding: clamp(80px, 10vw, 150px) 0; text-align: center; background: radial-gradient(700px 340px at 50% 100%, rgba(255,225,0,.16), transparent 70%), var(--black); }
+  h2 { max-width: 16ch; margin: 0 auto 36px; }
+  .wrap > div { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .btn { border-radius: 100px; padding: 19px 32px; font-weight: 600; }
+</style>

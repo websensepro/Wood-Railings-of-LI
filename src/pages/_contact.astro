@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import ContactSection from "../components/ContactSection.astro";
+import { site, photo } from "../data/site";
+const faqs = [
+  ["What should I send with my request?", "A short description of your stairs, the style you like and your timeline. Photos are a big help."],
+  ["Can I choose wood and metal together?", "Yes. A wood handrail with iron balusters is one of the styles you will see most in our gallery."],
+  ["How do I see the full catalog?", `Call ${site.phone} for an access code, then open the Catalog page.`],
+];
+---
+<Base title="Contact Us | Wood Railings of LI" description={`Contact Wood Railings of LI on ${site.phone} for custom wood railings on Long Island, NY.`}>
+  <PageHero crumb="Contact Us" title="Let's talk" accent="railings." text="Call, email or send the form below and tell us about your staircase." image={photo("025")} />
+  <ContactSection heading={false} />
+  <section class="pad">
+    <div class="wrap faq">
+      <span class="eyebrow" data-reveal>Good to know</span>
+      <h2 data-split>Common <em>questions.</em></h2>
+      {faqs.map(([q, a]) => <details data-reveal><summary>{q}<i>+</i></summary><p class="muted">{a}</p></details>)}
+    </div>
+  </section>
+</Base>
+<style>
+  .faq { max-width: 960px; }
+  h2 { margin: 18px 0 44px; }
+  details { border-top: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px 0; cursor: pointer; list-style: none; font-family: var(--serif); font-size: clamp(22px, 2.6vw, 32px); transition: color .3s; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--yellow); }
+  summary i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); color: var(--black); font-style: normal; font-family: var(--sans); transition: rotate .4s var(--ease); }
+  details[open] i { rotate: 45deg; }
+  details p { padding: 0 0 28px; max-width: 640px; }
+</style>
