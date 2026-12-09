@@ -7,6 +7,8 @@
 //   BREVO_SENDER    sender address verified in Brevo, e.g. fc@woodrails.li
 //   BREVO_TO        where quote requests are delivered, e.g. fc@woodrails.li
 //   BREVO_LIST_ID   (optional) numeric id of the Brevo list to add customers to
+//   TURNSTILE_SECRET_KEY (secret, optional) Cloudflare Turnstile secret. When set, every
+//                   request must carry a valid Turnstile token or it is rejected.
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -29,6 +31,22 @@ export async function onRequestPost({ request, env }) {
   const type = clean(data.type, 60) || "Not sure yet";
   const message = clean(data.message, 4000);
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "invalid" }, 400);
+
+  if (env.TURNSTILE_SECRET_KEY) {
+    const token = clean(data["cf-turnstile-response"], 2048);
+    if (!token) return json({ ok: false, error: "captcha" }, 400);
+    const form = new FormData();
+    form.append("secret", env.TURNSTILE_SECRET_KEY);
+    form.append("response", token);
+    const ip = request.headers.get("CF-Connecting-IP");
+    if (ip) form.append("remoteip", ip);
+    let passed = false;
+    try {
+      const v = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+      passed = (await v.json()).success === true;
+    } catch {}
+    if (!passed) return json({ ok: false, error: "captcha" }, 400);
+  }
 
   const headers = { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" };
 

@@ -2,6 +2,8 @@
 import { site, img } from "../data/site";
 interface Props { heading?: boolean }
 const { heading = true } = Astro.props;
+// Cloudflare Turnstile site key comes from the build variable PUBLIC_TURNSTILE_SITE_KEY (not stored in the repo).
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 const arrow = `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 12 2M5 2h7v7"/></svg>`;
 ---
   <!-- CONTACT -->
@@ -36,14 +38,16 @@ const arrow = `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke
           </fieldset>
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <label class="full">Project details<textarea name="message" rows="4" placeholder="Tell us about your stairs: how many flights, style you like, timeline…"></textarea></label>
+          {turnstileKey && <div class="full ts"><div class="cf-turnstile" data-sitekey={turnstileKey} data-theme="dark" data-size="flexible"></div></div>}
           <button class="btn btn-yellow full" type="submit">Request a quote <Fragment set:html={arrow} /></button>
           <p class="note full" id="form-note" role="status"></p>
         </form>
       </div>
     </div>
   </section>
+{turnstileKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 <script>
-  // Sends the form to /api/quote (Cloudflare Pages Function -> Brevo).
+  // Sends the form to /api/quote (Cloudflare Worker -> Brevo), with a Cloudflare Turnstile check.
   // If that is not available (local dev, offline), falls back to the visitor's mail app.
   import { site } from "../data/site";
   const f = document.getElementById("quote") as HTMLFormElement | null;
@@ -53,14 +57,20 @@ const arrow = `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke
   f?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f).entries()) as Record<string, string>;
+    const ts = (window as any).turnstile;
+    const needsCheck = !!f.querySelector(".cf-turnstile");
+    if (needsCheck && !d["cf-turnstile-response"]) { say("Please wait a moment for the security check to finish, then try again."); return; }
     const label = btn?.innerHTML;
     if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
     say("");
     try {
       const r = await fetch("/api/quote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
       const j = await r.json().catch(() => ({}));
+      if (j.error === "captcha") { say("The security check did not pass. Please try again."); ts?.reset(); return; }
+      if (j.error === "invalid") { say("Please enter your name and a valid email address."); return; }
       if (!r.ok || !j.ok) throw new Error(j.error || "failed");
       f.reset();
+      ts?.reset();
       say("Thank you! Your request was sent. We will get back to you soon.", true);
     } catch {
       const body = `Name: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nInterest: ${d.type}\n\n${d.message}`;
@@ -105,6 +115,7 @@ const arrow = `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke
   .pick input:focus-visible + span { outline: 2px solid var(--cream); outline-offset: 2px; }
   .form button { justify-content: center; border-radius: 100px; padding: 19px; font-weight: 600; font-size: 15px; margin-top: 6px; }
   .form button:hover { background: var(--cream); color: var(--black); }
+  .ts { min-height: 65px; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .form button:disabled { opacity: .6; cursor: progress; }
   .note[data-ok="true"] { color: var(--yellow); }
