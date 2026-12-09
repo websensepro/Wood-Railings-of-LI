@@ -1,0 +1,125 @@
+---
+// Spindle Selection. Photos supplied by the client. Names are working names until the
+// client confirms the supplier's product names or codes.
+const spindles = [
+  { k: "arch", t: "Arch", d: "Tall iron spindle with a rounded arch at the top. Clean and architectural.", interest: "Metal balusters",
+    svg: `<path d="M20 4v46M14 196V56a6 6 0 0 1 12 0v140"/>` },
+  { k: "round", t: "Plain round", d: "A slim, straight iron spindle. Simple, modern and timeless.", interest: "Metal balusters",
+    svg: `<path d="M20 4v192"/><path d="M17 170h6"/>` },
+  { k: "rectangle", t: "Rectangle", d: "A long open rectangle at the center for a crisp, geometric look.", interest: "Metal balusters",
+    svg: `<path d="M20 4v56M20 140v56"/><rect x="13" y="60" width="14" height="80" rx="1.5"/>` },
+  { k: "loop", t: "Long loop", d: "Elongated loops with gold accents, made for grand and curved stairs.", interest: "Metal balusters",
+    svg: `<path d="M20 4v30M20 166v30"/><rect x="12" y="34" width="16" height="132" rx="8"/><circle class="gold" cx="20" cy="34" r="3"/><circle class="gold" cx="20" cy="166" r="3"/>` },
+  { k: "oval", t: "Single oval", d: "One soft oval in the middle of each spindle. Light and elegant.", interest: "Metal balusters",
+    svg: `<path d="M20 4v62M20 134v62"/><ellipse cx="20" cy="100" rx="9" ry="34"/>` },
+  { k: "newel", t: "Square oak newel", d: "A solid square oak post with a clean cap, to anchor your railing.", interest: "Posts & newels",
+    svg: `<rect x="11" y="18" width="18" height="178" rx="1"/><path d="M9 18h22M11 26h18"/>` },
+];
+const arrow = `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 12 2M5 2h7v7"/></svg>`;
+---
+<section class="light pad spin" id="spindles">
+  <div class="wrap">
+    <div class="sp-head">
+      <div>
+        <span class="eyebrow" data-reveal>Spindle selection</span>
+        <h2 data-split>Pick the spindle <em>that sets the tone.</em></h2>
+      </div>
+      <p class="muted" data-reveal>The spindles do most of the talking on a staircase. Choose a style you like and we'll add it to your quote request.</p>
+    </div>
+
+    <div class="sp-grid">
+      {spindles.map((s, i) => (
+        <article class="card" data-reveal data-delay={(i % 3) * 0.08} data-k={s.k}>
+          <div class:list={["media", { product: s.k === "newel" }]}>
+            <img src={`/images/spindles/${s.k}.webp`} alt={`${s.t} ${s.k === "newel" ? "newel post" : "spindle"} on a finished staircase`} loading="lazy" />
+            <span class="num">0{i + 1}</span>
+            <span class="pick-badge" aria-hidden="true">Selected</span>
+          </div>
+          <div class="body">
+            <svg class="shape" viewBox="0 0 40 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={s.svg} />
+            <div class="txt">
+              <h3>{s.t}</h3>
+              <p class="muted">{s.d}</p>
+              <button type="button" class="choose" data-t={s.t} data-interest={s.interest} aria-pressed="false">
+                <span>Choose this {s.k === "newel" ? "post" : "spindle"}</span> <Fragment set:html={arrow} />
+              </button>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="sp-note muted" data-reveal>Looking for something else? We carry many more spindles and posts. <a class="link" href="/catalog">Browse the catalog</a> or ask us for a sample.</p>
+  </div>
+</section>
+
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>("#spindles .card")];
+  cards.forEach((card) => {
+    const btn = card.querySelector<HTMLButtonElement>(".choose")!;
+    btn.addEventListener("click", () => {
+      cards.forEach((c) => {
+        const on = c === card;
+        c.classList.toggle("on", on);
+        c.querySelector(".choose")!.setAttribute("aria-pressed", String(on));
+      });
+      const form = document.getElementById("quote") as HTMLFormElement | null;
+      if (!form) return;
+      form.querySelectorAll<HTMLInputElement>('input[name="type"]').forEach((r) => (r.checked = r.value === btn.dataset.interest));
+      const msg = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+      const line = `Spindle choice: ${btn.dataset.t}.`;
+      const re = /Spindle choice: [^\n]*/;
+      msg.value = re.test(msg.value) ? msg.value.replace(re, line) : [line, msg.value].filter(Boolean).join("\n");
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => form.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true }), 900);
+    });
+  });
+</script>
+
+<style>
+  .sp-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px 64px; align-items: end; margin-bottom: clamp(40px, 6vw, 80px); }
+  .sp-head h2 { margin-top: 18px; max-width: 13ch; }
+  .sp-head p { max-width: 440px; justify-self: end; }
+  .sp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+
+  .card { position: relative; display: flex; flex-direction: column; border-radius: 24px; background: var(--paper); border: 1px solid var(--line-dark); overflow: hidden; transition: transform .5s var(--ease), box-shadow .5s var(--ease), border-color .3s; }
+  .card:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -30px rgba(10,10,10,.35); }
+  .card.on { border-color: var(--black); box-shadow: 0 0 0 3px var(--yellow), 0 30px 60px -30px rgba(10,10,10,.35); }
+
+  .media { position: relative; aspect-ratio: 4 / 4.4; overflow: hidden; background: var(--ink); }
+  .media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
+  .card:hover .media img { transform: scale(1.06); }
+  .media.product { background: #fff; }
+  .media.product img { object-fit: contain; padding: 8% 0; }
+  .num { position: absolute; left: 16px; top: 16px; padding: 6px 12px; border-radius: 100px; background: rgba(10,10,10,.8); color: var(--yellow); font-size: 12px; letter-spacing: .14em; }
+  .pick-badge { position: absolute; right: 16px; top: 16px; padding: 6px 14px; border-radius: 100px; background: var(--yellow); color: var(--black); font-size: 12px; font-weight: 600; opacity: 0; translate: 0 -8px; transition: opacity .35s, translate .45s cubic-bezier(.34,1.8,.5,1); }
+  .card.on .pick-badge { opacity: 1; translate: 0 0; }
+
+  .body { display: flex; gap: 18px; padding: 22px 22px 24px; flex: 1; }
+  .shape { flex: none; width: 26px; height: 130px; color: var(--ink); }
+  .shape :global(*) { stroke-dasharray: 400; stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s var(--ease); }
+  .card:hover .shape :global(*) { animation: draw 1.2s var(--ease); }
+  @keyframes draw { from { stroke-dashoffset: 400; } }
+  .shape :global(.gold) { stroke: #b08a2e; fill: #b08a2e; }
+  .card.on .shape { color: #8a6d00; }
+  .txt { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .txt h3 { font-size: clamp(24px, 2vw, 30px); }
+  .txt p { font-size: 15px; flex: 1; }
+  .choose { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 18px; border-radius: 100px; border: 1px solid var(--line-dark); background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background .3s, border-color .3s, color .3s; }
+  .choose :global(svg) { flex: none; width: 12px; height: 12px; transition: transform .35s var(--ease); }
+  .choose:hover { background: var(--yellow); border-color: var(--yellow); }
+  .choose:hover :global(svg) { transform: translate(3px, -3px); }
+  .card.on .choose { background: var(--black); border-color: var(--black); color: var(--yellow); }
+  .sp-note { margin-top: 36px; text-align: center; }
+
+  @media (max-width: 980px) {
+    .sp-head { grid-template-columns: minmax(0, 1fr); }
+    .sp-head p { justify-self: start; }
+    .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .shape { display: none; }
+  }
+  @media (max-width: 560px) {
+    .sp-grid { grid-template-columns: minmax(0, 1fr); }
+    .shape { display: block; width: 22px; height: 110px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card:hover .shape :global(*) { animation: none; } }
+</style>
