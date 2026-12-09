@@ -16,7 +16,7 @@ const faqs = [
     <div class="wrap faq">
       <span class="eyebrow" data-reveal>Good to know</span>
       <h2 data-split>Common <em>questions.</em></h2>
-      {faqs.map(([q, a]) => <details data-reveal><summary>{q}<i>+</i></summary><p class="muted">{a}</p></details>)}
+      {faqs.map(([q, a]) => <details data-reveal><summary>{q}<i aria-hidden="true"></i></summary><p class="muted">{a}</p></details>)}
     </div>
   </section>
 </Base>
@@ -27,7 +27,11 @@ const faqs = [
   summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px 0; cursor: pointer; list-style: none; font-family: var(--serif); font-size: clamp(22px, 2.6vw, 32px); transition: color .3s; }
   summary::-webkit-details-marker { display: none; }
   summary:hover { color: var(--yellow); }
-  summary i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); color: var(--black); font-style: normal; font-family: var(--sans); transition: rotate .4s var(--ease); }
-  details[open] i { rotate: 45deg; }
+  summary i { position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); transition: background .35s, border-color .35s, rotate .45s var(--ease); }
+  summary i::before, summary i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; margin: -1px 0 0 -8px; border-radius: 2px; background: var(--yellow); transition: background .35s, rotate .45s var(--ease); }
+  summary i::after { rotate: 90deg; }
+  summary:hover i, details[open] i { background: var(--yellow); border-color: var(--yellow); }
+  summary:hover i::before, summary:hover i::after, details[open] i::before, details[open] i::after { background: var(--black); }
+  details[open] i::after { rotate: 0deg; }
   details p { padding: 0 0 28px; max-width: 640px; }
 </style>

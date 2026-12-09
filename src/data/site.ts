@@ -7,7 +7,7 @@ export const site = {
   region: "Long Island, New York",
   // false = About, Services, Gallery and Contact pages are drafts.
   // Change with: node scripts/inner-pages.mjs on|off
-  innerPages: false,
+  innerPages: true,
   // Catalog password: store the SHA-256 hash, never the plain password.
   // Change it with:  node scripts/set-catalog-password.mjs "NewPassword"
   catalogPasswordHash: "e363e60a18738eee33b2efe487a718c61e56283cba1f7fa68c25eb1d038842c4",
