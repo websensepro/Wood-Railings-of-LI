@@ -3,6 +3,13 @@
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
   "keep_vars": true,
+  // Non-secret settings live here so every deploy keeps them.
+  // BREVO_API_KEY is a Secret set in the Cloudflare dashboard (never in this file).
+  "vars": {
+    "BREVO_SENDER": "fc@woodrails.li",
+    "BREVO_TO": "fc@woodrails.li",
+    "BREVO_LIST_ID": "25"
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
